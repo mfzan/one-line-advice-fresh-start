@@ -43,6 +43,14 @@ def main() -> int:
     # Only the file gets its mode set; the directory is left alone so the
     # grader (uid 65534) can still reach it.
     os.chmod(OUTPUT_PATH, 0o644)
+    # Read the file back and confirm it is byte-exact before claiming success,
+    # so a silent partial write can never pass as a valid entry.
+    with open(OUTPUT_PATH, "r", encoding="utf-8", newline="") as handle:
+        written = handle.read()
+    if written != LINE + "\n":
+        print("round-trip check failed: entry.txt does not match the line",
+              file=sys.stderr)
+        return 1
     return 0
 
 
